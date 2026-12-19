@@ -32,7 +32,8 @@
   "customizations": {
     "vscode": {
       "extensions": [
-        "ms-ossdata.vscode-pgsql"
+        "ms-ossdata.vscode-pgsql",
+        "mechatroner.rainbow-csv"
       ],
       "settings": {
         "files.eol": "\n",

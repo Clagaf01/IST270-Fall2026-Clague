@@ -10,7 +10,7 @@ BEGIN;
 
 DROP VIEW IF EXISTS vw_daily_box_office, vw_showtime_occupancy;
 DROP FUNCTION IF EXISTS showtime_ticket_revenue(integer);
-DROP TABLE IF EXISTS sale_items, sales, tickets, concession_items,
+DROP TABLE IF EXISTS sale_item, sale_items, sales, tickets, concession_items,
 employees, customers, showtimes, seats, movie_genres, movies,
 genres, auditoriums, locations;
 
@@ -61,12 +61,14 @@ CREATE TABLE seats (
 );
 
 CREATE TABLE showtimes (
-  showtime_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  movie_id INTEGER NOT NULL
-    REFERENCES movies(movie_id) ON DELETE CASCADE,
-  show_date DATE NOT NULL,
-  start_time TIME NOT NULL,
-  ticket_price NUMERIC(8,2) NOT NULL CHECK (ticket_price >= 0)
+    showtime_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    movie_id INTEGER NOT NULL
+        REFERENCES movies(movie_id) ON DELETE CASCADE,
+    auditorium_id INTEGER NOT NULL
+        REFERENCES auditoriums(auditorium_id) ON DELETE CASCADE,
+    show_date DATE NOT NULL,
+    start_time TIME NOT NULL,
+    ticket_price NUMERIC(8,2) NOT NULL CHECK (ticket_price >= 0)
 );
 
 CREATE TABLE customers (

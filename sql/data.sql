@@ -17,7 +17,14 @@ COPY movies (movie_id, title, rating, runtime_minutes, release_date)
 FROM '/project-data/movies.csv'
 WITH (FORMAT csv, HEADER true, NULL '');
 
-COPY customer(customer_id, first_name, last_name, email, phone_number)
+COPY customers (
+    customer_id,
+    first_name,
+    last_name,
+    email,
+    join_date,
+    loyalty_tier
+)
 FROM '/project-data/customers.csv'
 WITH (FORMAT csv, HEADER true, NULL '');
 
@@ -29,7 +36,13 @@ COPY auditoriums (auditorium_id, location_id, auditorium_name, capacity)
 FROM '/project-data/auditoriums.csv'
 WITH (FORMAT csv, HEADER true, NULL '');
 
-COPY employees (employee_id, first_name, last_name, email, phone_number, role)
+COPY employees (
+    employee_id,
+    location_id,
+    first_name,
+    last_name,
+    role
+)
 FROM '/project-data/employees.csv'
 WITH (FORMAT csv, HEADER true, NULL '');
 
@@ -47,11 +60,19 @@ CREATE TEMP TABLE source_seats (
 COPY source_seats (seat_id, auditorium_id, row_label, seat_number)
 FROM '/project-data/seats.csv'
 WITH (FORMAT csv, HEADER true, NULL '');
-INSERT INTO seats (auditorium_id, row_label, seat_number)
+INSERT INTO seats (
+    seat_id,
+    auditorium_id,
+    row_label,
+    seat_number
+)
 OVERRIDING SYSTEM VALUE
-SELECT seat_id, auditorium_id, row_label, seat_number;
+SELECT
+    seat_id,
+    auditorium_id,
+    row_label,
+    seat_number
 FROM source_seats;
-DROP TABLE source_seats;
 
 CREATE TEMP TABLE source_showtimes (
   showtime_id INTEGER,
@@ -61,14 +82,16 @@ CREATE TEMP TABLE source_showtimes (
   ticket_price NUMERIC(8,2)
 );
 
-COPY source_showtimes (showtime_id, movie_id, auditorium_id, start_time, ticket_price)
+COPY showtimes (
+    showtime_id,
+    movie_id,
+    auditorium_id,
+    show_date,
+    start_time,
+    ticket_price
+)
 FROM '/project-data/showtimes.csv'
 WITH (FORMAT csv, HEADER true, NULL '');
-INSERT INTO showtimes (showtime_id, movie_id, auditorium_id, start_time, ticket_price)
-OVERRIDING SYSTEM VALUE
-SELECT showtime_id, movie_id, auditorium_id, start_date, start_time, ticket_price;
-FROM source_showtimes;
-DROP TABLE source_showtimes;
 
 COPY tickets (ticket_id, showtime_id, seat_id, customer_id, price_paid, purchased_at)
 FROM '/project-data/tickets.csv'
@@ -78,7 +101,7 @@ COPY sales (sale_id, customer_id, employee_id, sold_at)
 FROM '/project-data/sales.csv'
 WITH (FORMAT csv, HEADER true, NULL '');
 
-COPY sale_items (sale_id, item_id, quantity, unit_price)
+COPY sale_item (sale_id, item_id, quantity, unit_price)
 FROM '/project-data/sale_items.csv'
 WITH (FORMAT csv, HEADER true, NULL '');
 
